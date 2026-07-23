@@ -9,10 +9,10 @@ export async function syncAll(client: WheelhouseClient, db: DB, opts: { maxListi
   let synced = 0
   for (const l of listings) {
     try {
-      const [recs, cal, kpis, nbhd, rates, minStay, minMax] = await Promise.all([
+      const [recs, cal, kpis, nbhd, rates, minStay, minMax, reservations] = await Promise.all([
         client.getRecommendations(l.id), client.getPriceCalendar(l.id), client.getKpis(l.id),
         client.getNeighborhoodPricing(l.id), client.getCustomRates(l.id),
-        client.getMinStayCalendar(l.id), client.getMinMaxPrices(l.id),
+        client.getMinStayCalendar(l.id), client.getMinMaxPrices(l.id), client.getReservations(l.id),
       ])
       const bundle: ListingData = {
         listing: {
@@ -31,6 +31,7 @@ export async function syncAll(client: WheelhouseClient, db: DB, opts: { maxListi
         customRates: rates.map(r => ({ startDate: r.start_date, endDate: r.end_date, price: r.price })),
         minStay: minStay.map(m => ({ stayDate: m.stay_date, minStay: m.min_stay })),
         minMax: minMax.map(m => ({ stayDate: m.stay_date, minPrice: m.min_price, maxPrice: m.max_price })),
+        reservations: reservations.map(r => ({ startDate: r.start_date, endDate: r.end_date, status: r.status, totalPrice: Number(r.total_price ?? 0) })),
         preferences: l.listing_preferences ?? {},
       }
       upsertListingBundle(db, bundle)

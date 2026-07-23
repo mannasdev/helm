@@ -7,6 +7,7 @@ const TOOL_DEFS = [
   { name: 'get_unit', description: 'Details for one unit', input_schema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
   { name: 'get_findings', description: 'Pricing findings from the last patrol; optional type filter', input_schema: { type: 'object', properties: { type: { type: 'string' } } } },
   { name: 'get_revenue', description: 'Revenue + occupancy rollup for a window like 0_30', input_schema: { type: 'object', properties: { window: { type: 'string' } } } },
+  { name: 'get_bookings', description: 'Actual bookings from reservations: total, nights booked, and count per month (YYYY-MM). Use this for booking counts and bookings-per-month — the revenue rollup can read $0 when reservations carry no price.', input_schema: { type: 'object', properties: {} } },
   { name: 'get_agent_outputs', description: 'Outputs for an agent id (warden|beacon|...)', input_schema: { type: 'object', properties: { agentId: { type: 'string' } }, required: ['agentId'] } },
 ] as const
 
@@ -16,6 +17,7 @@ function runTool(db: DB, name: string, input: Record<string, unknown>): unknown 
     case 'get_unit': return tools.getUnit(db, String(input.id))
     case 'get_findings': return tools.getFindings(db, input.type ? String(input.type) : undefined)
     case 'get_revenue': return tools.getRevenue(db, input.window ? String(input.window) : '0_30')
+    case 'get_bookings': return tools.getBookings(db)
     case 'get_agent_outputs': return tools.getAgentOutputs(db, String(input.agentId))
     default: return { error: 'unknown tool' }
   }

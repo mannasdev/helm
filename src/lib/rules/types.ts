@@ -9,6 +9,7 @@ export interface ListingData {
   customRates: { startDate: string; endDate: string; price: number }[]
   minStay: { stayDate: string; minStay: number | null }[]
   minMax: { stayDate: string; minPrice: number; maxPrice: number }[]
+  reservations?: { startDate: string; endDate: string; status: string; totalPrice: number }[]
   preferences: Record<string, unknown>
 }
 

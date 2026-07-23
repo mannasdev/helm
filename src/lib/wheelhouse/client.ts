@@ -96,6 +96,13 @@ export class WheelhouseClient {
   getKpis(id: string) {
     return this.req<Record<string, unknown>>('GET', this.lp(id, 'kpis'))
   }
+  // Actual bookings. The KPI rollup can read $0 revenue / 0% occupancy when reservations
+  // carry no price (sandbox), so this is the authoritative source for booking COUNTS.
+  getReservations(id: string) {
+    return this.req<unknown>('GET', this.lp(id, 'reservations')).then((r) =>
+      toArray<{ start_date: string; end_date: string; status: string; total_price: number }>(r),
+    )
+  }
   getNeighborhoodPricing(id: string) {
     return this.req<unknown>('GET', this.lp(id, 'neighborhood_pricing', this.range()), undefined, {
       tolerate404: true,
